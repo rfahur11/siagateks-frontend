@@ -1,3 +1,4 @@
+@import "leaflet/dist/leaflet.css";
 @import "tailwindcss";
 
 :root {
@@ -23,4 +24,57 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+}
+
+/* Tailwind preflight sets img max-width: 100%, which can break Leaflet tile sizing. */
+.leaflet-container img,
+.leaflet-container svg {
+  max-width: none !important;
+}
+
+.map-marker-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.map-marker-critical,
+.map-marker-medium,
+.map-marker-low,
+.map-marker-analyzing {
+  display: inline-block;
+  border-radius: 9999px;
+  border: 2px solid #fff;
+}
+
+.map-marker-critical {
+  background: #ef4444;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.28);
+}
+
+.map-marker-medium {
+  background: #f59e0b;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.24);
+}
+
+.map-marker-low {
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.24);
+}
+
+.map-marker-analyzing {
+  background: #64748b;
+  box-shadow: 0 0 0 4px rgba(100, 116, 139, 0.24);
+}
+
+.login-radar-bg {
+  background-image:
+    radial-gradient(circle at center, rgba(37, 99, 235, 0.1) 0%, transparent 60%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
 }
