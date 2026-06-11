@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ReportFeedPanel, StatsGrid } from "@/src/components/dashboard";
+import { ReportCreatePanel, ReportFeedPanel, StatsGrid } from "@/src/components/dashboard";
 import { useIsClient } from "@/src/hooks/useIsClient";
 import { AUTH_USER_KEY, logoutAPI } from "@/src/services/api";
 import { useReports } from "@/src/hooks/useReports";
@@ -40,7 +40,9 @@ export default function DashboardPage() {
 		stats,
 		loading,
 		authError,
+		creatingReport,
 		updatingStatusId,
+		createManualReport,
 		handleUpdateStatus,
 	} = useReports();
 
@@ -245,8 +247,8 @@ export default function DashboardPage() {
 				<section className="w-full lg:w-[65%] flex flex-col gap-3 lg:h-full">
 					<StatsGrid stats={stats} pendingCount={pendingCount} />
 
-					<div className="bg-white rounded-xl shadow-sm border border-slate-200 h-[48vh] lg:flex-1 lg:min-h-[20rem] p-3 sm:p-4">
-						<div className="h-full rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100 p-3 sm:p-4 flex flex-col justify-between">
+					<div className="bg-white rounded-xl shadow-sm border border-slate-200 lg:flex-1 lg:min-h-[20rem] p-3 sm:p-4">
+						<div className="rounded-lg border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100 p-3 sm:p-4 flex flex-col justify-between h-[38vh] min-h-[16rem]">
 							<div className="space-y-2">
 								<p className="text-xs uppercase tracking-wide text-slate-500 font-semibold">Lokasi Tanggap Cepat</p>
 								<h3 className="text-lg sm:text-xl font-bold text-slate-900">
@@ -274,6 +276,18 @@ export default function DashboardPage() {
 									Buka Lokasi di Maps
 								</button>
 							</div>
+						</div>
+
+						<div className="mt-3">
+							<ReportCreatePanel
+								onCreateReport={async (payload) => {
+									await createManualReport(payload);
+									setSelectedReportId(null);
+								}}
+							/>
+							{creatingReport ? (
+								<p className="mt-2 text-xs text-slate-500">Sinkronisasi daftar laporan...</p>
+							) : null}
 						</div>
 					</div>
 				</section>

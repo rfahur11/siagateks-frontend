@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { createReportSimulationAPI, fetchReportStatsAPI, fetchReportsAPI, updateReportStatusAPI } from '../services/api';
+import { createReportAPI, createReportSimulationAPI, fetchReportStatsAPI, fetchReportsAPI, updateReportStatusAPI } from '../services/api';
 import { Report, ReportStats, ReportStatus, ReportUrgency } from '../types';
 
 const SAMPLE_TEXTS = [
@@ -30,6 +30,7 @@ export const useReports = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<ReportFilters>(DEFAULT_FILTERS);
   const [isSimulating, setIsSimulating] = useState(false);
+  const [creatingReport, setCreatingReport] = useState(false);
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -110,6 +111,21 @@ export const useReports = () => {
     }
   }, [refreshReports]);
 
+  const createManualReport = useCallback(async (payload: {
+    text: string;
+    location: string;
+    reporterContact: string;
+  }) => {
+    setCreatingReport(true);
+
+    try {
+      await createReportAPI(payload);
+      await refreshReports();
+    } finally {
+      setCreatingReport(false);
+    }
+  }, [refreshReports]);
+
   const setUrgencyFilter = useCallback((urgency: ReportUrgency | 'Semua') => {
     setFilter((prev) => ({
       ...prev,
@@ -174,8 +190,10 @@ export const useReports = () => {
     stats,
     authError,
     isSimulating,
+    creatingReport,
     updatingStatusId,
     simulateNewReport,
+    createManualReport,
     handleUpdateStatus,
     refreshReports,
   };

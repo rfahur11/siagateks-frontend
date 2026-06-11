@@ -166,25 +166,37 @@ interface CreateReportPayload {
   userId?: string;
 }
 
-export const createReportSimulationAPI = async ({
+export const createReportAPI = async ({
   text,
   location,
   reporterContact,
   userId,
 }: CreateReportPayload): Promise<Report> => {
-  const res = await fetch(REPORTS_URL, {
-    method: 'POST',
-    headers: buildHeaders({ 'Content-Type': 'application/json' }, true),
-    body: JSON.stringify({
-      text,
-      location,
-      reporter_contact: reporterContact,
-      ...(userId ? { user_id: userId } : {}),
-    }),
+  const payload = JSON.stringify({
+    text,
+    location,
+    reporter_contact: reporterContact,
+    ...(userId ? { user_id: userId } : {}),
   });
 
+  const sendCreateRequest = async (withAuth: boolean): Promise<Response> => {
+    return fetch(REPORTS_URL, {
+      method: 'POST',
+      headers: buildHeaders({ 'Content-Type': 'application/json' }, withAuth),
+      body: payload,
+    });
+  };
+
+  let res = await sendCreateRequest(true);
+
+  // If stored token is stale/invalid, backend rejects when Authorization is present.
+  // Retry as guest so report creation still works.
+  if (res.status === 401 || res.status === 403) {
+    res = await sendCreateRequest(false);
+  }
+
   if (!res.ok) {
-    const message = await readErrorMessage(res, `Gagal mengirim simulasi laporan: ${res.status}`);
+    const message = await readErrorMessage(res, `Gagal membuat laporan: ${res.status}`);
     throw new Error(message);
   }
 
@@ -194,6 +206,20 @@ export const createReportSimulationAPI = async ({
   }
 
   return mapReport(result.data);
+};
+
+export const createReportSimulationAPI = async ({
+  text,
+  location,
+  reporterContact,
+  userId,
+}: CreateReportPayload): Promise<Report> => {
+  return createReportAPI({
+    text,
+    location,
+    reporterContact,
+    userId,
+  });
 };
 
 export const updateReportStatusAPI = async (id: string, status: ReportStatus): Promise<Report> => {

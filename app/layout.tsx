@@ -15,6 +15,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "siagateks",
   description: "siagateks",
+  other: {
+    "dicoding:email": "rfahrur6045@gmail.com",
+  },
   icons: {
     icon: "/icon.png",
     shortcut: "/icon.png",
